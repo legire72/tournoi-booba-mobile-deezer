@@ -1,14 +1,14 @@
 // node tests/tournoi.mjs <webkit|chromium> <url> <complet|secours|tailles>   (Playwright requis)
 import {createRequire} from 'module';import fs from 'fs';import {execFileSync} from 'child_process';
 const pw=createRequire(import.meta.url)('playwright');
-const [,,nav,url,sc]=process.argv;const S=new URL('../captures/',import.meta.url).pathname;fs.mkdirSync(S,{recursive:true});
+const [,,nav,url,sc]=process.argv;const S=new URL('../captures/'+(process.env.DOSSIER||''),import.meta.url).pathname;fs.mkdirSync(S,{recursive:true});
 const dev=pw.devices[process.env.APPAREIL||(nav==='webkit'?'iPhone 14':'Pixel 7')];const {defaultBrowserType,...d}=dev;
 const b=await pw[nav].launch({proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'localhost,127.0.0.1'}:undefined});
 const cx=await b.newContext({...d,locale:'fr-FR'});const p=await cx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push('JS '+e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text().slice(0,160)));
 p.on('requestfailed',r=>errs.push('NET '+r.url().slice(0,80)+' '+r.failure()?.errorText));
 let ko=0;const ok=(c,t)=>{if(!c)ko++;console.log(`[${nav}] ${c?'OK ':'KO '} ${t}`)};
-const J=JSON.parse(fs.readFileSync(new URL('../morceaux.json',import.meta.url)));const M=new Map(J.map(m=>[String(m.id),m]));
+const J=JSON.parse(fs.readFileSync(new URL(url.includes('/hamza/')?'../hamza/morceaux.json':'../morceaux.json',import.meta.url)));const M=new Map(J.map(m=>[String(m.id),m]));
 await p.addInitScript(()=>{window.__a=[];const A=window.Audio;window.Audio=function(...x){const a=new A(...x);window.__a.push(a);return a};});
 const jouent=()=>p.evaluate(()=>window.__a.map(a=>({p:!a.paused,t:a.currentTime,s:a.currentSrc,r:a.readyState})));
 await p.goto(url);
@@ -59,12 +59,12 @@ if(sc==='complet'){
 if(sc==='secours'){
   // Deezer coupé : Apple prend le relais ; titre sans secours : votable quand même
   await p.route(/api\.deezer\.com/,r=>r.abort());
-  const ap=J.filter(m=>typeof m.id==='string')[0],s=J.filter(m=>typeof m.id==='number'&&m.secours)[5],x=J.filter(m=>!m.secours)[0];
-  await p.evaluate(t=>localStorage.setItem('tournoi-booba-v1',JSON.stringify({tirage:t,votes:[]})),[ap.id,s.id,x.id,s.id===J[0].id?J[1].id:J[0].id]);
+  const sec=J.filter(m=>m.secours),ap=J.find(m=>typeof m.id==='string')||sec[0],s=J.filter(m=>typeof m.id==='number'&&m.secours)[5],x=J.filter(m=>!m.secours)[0];
+  await p.evaluate(t=>localStorage.setItem(window.location.href.includes('/hamza/')?'tournoi-hamza-v1':'tournoi-booba-v1',JSON.stringify({tirage:t,votes:[]})),[ap.id,s.id,x.id,s.id===J[0].id?J[1].id:J[0].id]);
   await p.reload();await p.waitForSelector('.carte');
   await p.waitForFunction(()=>window.__a.slice(0,2).every(a=>a.readyState>=2),null,{timeout:25000}).catch(()=>{});
   for(const k of [1,2]){await p.tap(`.carte:nth-child(${k}) .lire`);const r=await p.waitForFunction(k=>window.__a[k].currentTime>.2,k-1,{timeout:8000}).then(()=>1,()=>0);ok(r,`secours Apple joue : ${[ap,s][k-1].titre}`)}
-  const i=await p.$eval('.carte img',i=>i.naturalWidth);ok(i>400,'pochette Apple affichée '+i+' px');
+  const i=await p.$eval('.carte img',i=>i.naturalWidth);ok(i>400,'pochette affichée '+i+' px');
   await p.tap('.carte:nth-child(1) .choix');await p.waitForTimeout(6500);ok(await p.$eval('.carte .lire',b=>b.dataset.e)==='mort','sans extrait : bouton grisé');
   await p.tap('.carte:nth-child(1) .choix');await p.waitForTimeout(400);ok(await p.textContent('#tour')==='Finale','vote possible quand même');
 }

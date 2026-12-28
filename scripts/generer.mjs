@@ -13,7 +13,7 @@ const ARTISTES = `Kaaris,La Fouine,Rohff,Diam's,Sinik,Mokobé,113,Mala,Nessbeal,
 // Lunatic porte le nom d'autres groupes sur Deezer : liste vérifiée à la main.
 const LUNATIC_OK = /^(groupe sanguin|le crime paie|civilise|hlm ?3|le silence n est pas un oubli|lunatic|lunatic chez lunatic|freestyle improvisation|freestyle|16 rimes|16 rymes|viens danser avec les lunatic|rentre dans mon dome|de larmes et de sangs?|hommes? de l ombre|movez lang|les vrais le savent|tetes brulees|lunatic feat arsenik)$/;
 // Titres où Booba est bien là mais absent des crédits Deezer (confirmé par Apple ou par le titre).
-const AJOUTS_DEEZER = [70066448 /* Sa Kap Fet La */, 9074728 /* Nu Lajan */, 1420910622 /* On contrôle la zone */];
+const AJOUTS_DEEZER = [70066448 /* Sa Kap Fet La */, 9074728 /* Nu Lajan */, 1420910622 /* On contrôle la zone */, 2241050937 /* Mula */];
 // Crédits douteux (faux feats) et morceaux qui n'en sont pas.
 const EXCLUS = /cocolia|hard summa| vs booba|^boulbil$/;
 // Remix, lives, éditions radio : ce sont des doublons d'un titre déjà présent.
@@ -27,7 +27,7 @@ const AJOUTS_APPLE = [219784200 /* Bienvenue dans le Texas */, 1815286746 /* Car
 const ALBUMS_BOOBA = [73913112, 124174, 42627531, 684714, 60061112, 6136532, 7160431, 52756662, 11853434, 15587272, 52475732, 211985622, 545304682, 992249561, 1121686522];
 // Deezer donne la date de remise en ligne : vraie année de sortie.
 const ANNEE_ALBUM = { 73913112: 2002, 42627531: 2006, 60061112: 2010 };
-const ANNEE_TITRE = { 'locked up': 2004, 'le crime paie': 1996, 'les vrais le savent': 1997, 'pucc fiction': 1997, 'groupe sanguin': 2000, 'hlm 3': 2000, 'tetes brulees': 2000, 'le silence n est pas un oubli': 2000, 'hommes de l ombre': 2000 };
+const ANNEE_TITRE = { mula: 2016, 'locked up': 2004, 'le crime paie': 1996, 'les vrais le savent': 1997, 'pucc fiction': 1997, 'groupe sanguin': 2000, 'hlm 3': 2000, 'tetes brulees': 2000, 'le silence n est pas un oubli': 2000, 'hommes de l ombre': 2000 };
 // Même titre, morceaux différents : on garde les deux.
 const HOMONYMES = /^(charbon|baby|lunatic|freestyle)$/;
 const ALIAS = { '16 rymes': '16 rimes', 'homme de l ombre': 'hommes de l ombre', 'de larmes et de sangs': 'de larmes et de sang', hlm3: 'hlm 3', 'on sait le faire': 'on sait l faire', 'movez lang': 'movez lang 1997' };
