@@ -2,7 +2,7 @@
 import {createRequire} from 'module';import fs from 'fs';import {execFileSync} from 'child_process';
 const pw=createRequire(import.meta.url)('playwright');
 const [,,nav,url,sc]=process.argv;const S=new URL('../captures/',import.meta.url).pathname;fs.mkdirSync(S,{recursive:true});
-const dev=pw.devices[nav==='webkit'?'iPhone 14':'Pixel 7'];const {defaultBrowserType,...d}=dev;
+const dev=pw.devices[process.env.APPAREIL||(nav==='webkit'?'iPhone 14':'Pixel 7')];const {defaultBrowserType,...d}=dev;
 const b=await pw[nav].launch({proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'localhost,127.0.0.1'}:undefined});
 const cx=await b.newContext({...d,locale:'fr-FR'});const p=await cx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push('JS '+e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text().slice(0,160)));
