@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="referrer" content="no-referrer">
+<title>Booba, le tournoi</title>
+<meta name="description" content="Deux morceaux, un choix. Trouve ton meilleur titre de Booba.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32'/%3E%3Cpath d='M10 7l15 9-15 9z' fill='%23ff4a1c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://api.deezer.com">
+<link rel="preconnect" href="https://cdn-images.dzcdn.net">
+<style>
+:root{--vif:#ff4a1c;--h:52px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:#000;color:#fff;font:400 16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+.plein{background:var(--vif);color:#000;font-weight:800;border-radius:999px;min-height:48px;padding:0 24px}
+.plein:active{background:#fff}
+
+/* Accueil */
+#accueil{min-height:100vh;min-height:100dvh;max-width:520px;margin:auto;padding:max(32px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:flex-end}
+h1{font-size:clamp(76px,25.5vw,136px);line-height:.82;font-weight:900;letter-spacing:-.065em;margin-left:-.05em}
+#accueil .sous{font-size:21px;font-weight:600;margin:18px 0 36px;max-width:20em;text-wrap:balance}
+#accueil h2{font-size:16px;font-weight:600;margin-bottom:12px}
+.tailles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tailles button{border:2px solid #fff;border-radius:18px;height:104px;font-size:48px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.tailles small{display:block;font-size:14px;font-weight:500;letter-spacing:0;margin-top:6px}
+.tailles button:active{background:var(--vif);border-color:var(--vif);color:#000}
+.tailles button:disabled{opacity:.35}
+#reprendre{width:100%;margin-bottom:28px;min-height:60px;font-size:18px}
+#erreur{margin-top:16px;font-weight:600}
+
+/* Duel */
+#duel{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);overflow:hidden}
+.barre{height:var(--h);flex:none;display:grid;grid-template-columns:96px 1fr 96px;align-items:center;padding:0 6px;text-align:center}
+.barre button{height:44px;padding:0 10px;font-weight:600;font-size:15px;text-align:left}
+.barre button:last-child{text-align:right}
+.barre button:disabled{opacity:.3}
+.barre b{display:block;font-size:16px;line-height:1.15}
+.barre span{font-size:14px;font-variant-numeric:tabular-nums}
+.avance{height:3px;background:#2b2b2b;flex:none}
+.avance i{display:block;height:100%;background:var(--vif);transition:width .3s}
+.cartes{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px;padding-bottom:env(safe-area-inset-bottom)}
+.carte{position:relative;flex:1;min-height:0;overflow:hidden;background:#161616;display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .22s,transform .22s}
+.carte>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.carte::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82) 52%,#000)}
+.carte.perd{opacity:.12}
+.carte.gagne{transform:scale(1.015)}
+.bas{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto;gap:10px 12px;align-items:end;padding:0 14px 14px}
+.txt{min-width:0}
+.txt h2{font-size:clamp(21px,6.4vw,30px);line-height:1.05;font-weight:850;letter-spacing:-.025em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.08em}
+.txt p{font-size:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.choix{min-height:48px}
+
+/* Bouton lecture et anneau */
+.lire{position:relative;width:76px;height:76px;border-radius:50%;background:#000;flex:none;display:grid;place-items:center}
+.lire svg.ico{width:30px;height:30px;fill:#fff}
+.lire svg.anneau{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:6}
+.anneau circle{stroke:#fff}
+.anneau circle+circle{stroke:var(--vif);stroke-dasharray:100;stroke-dashoffset:100}
+.lire[data-e=joue] .anneau circle:first-child{stroke:#4a4a4a}
+.lire .stop,.lire[data-e=joue] .play{display:none}
+.lire[data-e=joue] .stop{display:block}
+.lire[data-e=charge] .anneau circle+circle{stroke-dashoffset:72;animation:t 1s linear infinite;transform-origin:center}
+.lire[data-e=charge] .ico{opacity:.45}
+.lire[data-e=mort]{opacity:.45}
+@keyframes t{to{transform:rotate(360deg)}}
+.carte .lire{position:absolute;z-index:2;left:50%;top:calc(50% - 56px);transform:translate(-50%,-50%);width:84px;height:84px}
+#avis{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#000;font-weight:600;border-radius:999px;padding:12px 20px;z-index:9;text-align:center;width:max-content;max-width:90vw}
+
+/* Résultat */
+#fin{max-width:620px;margin:auto;padding:env(safe-area-inset-top) 0 calc(32px + env(safe-area-inset-bottom))}
+.vainqueur{position:relative}
+.vainqueur>img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#161616}
+.vainqueur .ligne{display:flex;align-items:center;gap:16px;padding:18px 16px 26px}
+.vainqueur .lire{width:84px;height:84px;order:2;margin-left:auto}
+.vainqueur h1{font-size:clamp(38px,12vw,68px);line-height:.95;letter-spacing:-.045em;overflow-wrap:anywhere;margin:0}
+.vainqueur em{font-style:normal;color:var(--vif);font-weight:800;font-size:18px}
+.vainqueur p{margin-top:8px}
+#liste{list-style:none;padding:0 16px}
+#liste h3{font-size:16px;font-weight:700;padding:22px 0 6px}
+#liste .r{display:grid;grid-template-columns:30px 60px 1fr 52px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #2b2b2b}
+#liste .n{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+#liste img{width:60px;height:60px;border-radius:6px;object-fit:cover;background:#161616;display:block}
+#liste .txt h2{font-size:17px;line-height:1.2;letter-spacing:-.01em;font-weight:700}
+#liste .lire{width:52px;height:52px}
+#liste .lire .ico{width:20px;height:20px}
+.actions{display:grid;gap:10px;padding:28px 16px 0}
+.vide{border:2px solid #fff;border-radius:999px;min-height:48px;font-weight:700}
+
+@media (min-width:760px) and (min-height:480px),(orientation:landscape) and (max-height:480px){
+  .cartes{flex-direction:row}
+  .carte .lire{top:38%}
+}
+@media (max-height:560px){.carte .lire{width:68px;height:68px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.lire[data-e=charge] .anneau circle+circle{animation-duration:3s}}
+</style>
+</head>
+<body>
+<main id="accueil">
+  <h1>Booba</h1>
+  <p class="sous">Deux morceaux, tu en gardes un. À la fin, il reste le tien.</p>
+  <button id="reprendre" class="plein" hidden></button>
+  <h2>Nouveau tournoi, combien de morceaux ?</h2>
+  <div class="tailles"></div>
+  <p id="erreur" role="alert" hidden></p>
+</main>
+
+<main id="duel" hidden>
+  <div class="barre">
+    <button id="annuler">‹ Annuler</button>
+    <div aria-live="polite"><b id="tour"></b><span id="compte"></span></div>
+    <button id="quitter">Accueil</button>
+  </div>
+  <div class="avance"><i></i></div>
+  <div class="cartes"></div>
+</main>
+
+<main id="fin" hidden>
+  <section class="vainqueur"></section>
+  <ol id="liste"></ol>
+  <div class="actions">
+    <button class="plein" id="rejouer">Nouveau tournoi</button>
+    <button class="vide" id="annulerFin">Annuler le dernier vote</button>
+  </div>
+</main>
+<div id="avis" role="status" hidden></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const DUREE = 20, CLE = 'tournoi-booba-v1', VIE = 11 * 60e3; // les liens Deezer durent 15 min
+let M = new Map(), etat = null, bloque = false;
+
+const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
+const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} };
+let tAvis; const avis = t => { const a = $('#avis'); a.textContent = t; a.hidden = false; clearTimeout(tAvis); tAvis = setTimeout(() => a.hidden = true, 2600); };
+
+/* ---------- Extraits : demandés à Deezer au dernier moment (JSONP) ---------- */
+const cache = new Map();
+let nJ = 0;
+function jsonp(url) {
+  return new Promise((ok, ko) => {
+    const nom = 'dz' + (++nJ), s = document.createElement('script');
+    const fin = f => v => { clearTimeout(t); s.remove(); window[nom] = () => {}; f(v); };
+    const t = setTimeout(fin(ko), 8000, new Error('délai'));
+    window[nom] = fin(ok); s.onerror = fin(ko);
+    s.src = url + '&callback=' + nom; document.head.append(s);
+  });
+}
+function extrait(m) {
+  const c = cache.get(m.id);
+  if (c && (c.fixe || Date.now() - c.date < VIE)) return c.promesse;
+  const n = { date: Date.now(), url: null };
+  n.promesse = (async () => {
+    if (typeof m.id === 'number') for (let i = 0; i < 3; i++) {
+      try {
+        const r = await jsonp(`https://api.deezer.com/track/${m.id}?output=jsonp`);
+        if (r.preview) return n.url = r.preview;
+        if (r.error?.code !== 4) break;               // 4 = trop de demandes, on patiente
+      } catch {}
+      await new Promise(r => setTimeout(r, 700 * (i + 1)));
+    }
+    if (m.secours) { n.fixe = true; return n.url = m.secours; }
+    cache.delete(m.id); return null;
+  })();
+  cache.set(m.id, n);
+  return n.promesse;
+}
+
+/* ---------- Lecteurs ---------- */
+const lecteurs = new Set();
+const tout = sauf => lecteurs.forEach(l => l !== sauf && l.stop());
+const ANNEAU = '<svg class="anneau" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="35" pathLength="100"/><circle cx="38" cy="38" r="35" pathLength="100"/></svg><svg class="ico play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l16 9-16 9z"/></svg><svg class="ico stop" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/></svg>';
+
+// `audio` peut être partagé : le classement n'utilise qu'un seul élément pour toutes ses lignes.
+function lecteur(m, audio, partage) {
+  const b = el('button', { className: 'lire', type: 'button', innerHTML: ANNEAU });
+  const arc = b.querySelector('circle+circle');
+  let url = null, date = 0, veut = false, secours = false, minuteur, img, essai = 0;
+  const mettre = e => { b.dataset.e = e; b.setAttribute('aria-label', (e === 'joue' ? 'Arrêter ' : e === 'mort' ? 'Extrait indisponible : ' : 'Écouter ') + m.titre); };
+  const anneau = p => arc.style.strokeDashoffset = 100 - Math.min(1, p) * 100;
+  const aMoi = () => audio.proprio === l;
+  const brancher = () => { if (!aMoi() || audio.src !== url) { audio.proprio = l; audio.src = url; audio.preload = 'auto'; audio.load(); } };
+  const boucle = () => {
+    if (!veut || !aMoi()) return;
+    if (audio.currentTime >= DUREE) return l.stop();
+    anneau(audio.currentTime / DUREE);
+    img = requestAnimationFrame(boucle);
+  };
+  const l = {
+    b, m,
+    async preparer() {
+      const u = await extrait(m);
+      if (!lecteurs.has(l)) return;
+      if (!u) return mettre('mort');
+      if (veut) return;
+      if (!secours) { url = u; date = Date.now(); if (!partage) brancher(); }
+      if (b.dataset.e === 'mort') mettre('pret');
+    },
+    // Appelé dans le clic : play() part tout de suite, sans attendre le réseau (exigé par iOS).
+    jouer() {
+      tout(l); veut = true; anneau(0);
+      const n = ++essai;
+      if (!url || (!secours && Date.now() - date > VIE)) {
+        mettre('charge');
+        extrait(m).then(u => {
+          if (!veut || n !== essai) return;
+          if (!u) { l.stop(); mettre('mort'); return avis('Pas d’extrait disponible pour ce titre'); }
+          url = u; date = Date.now(); lancer(n);
+        });
+      } else lancer(n);
+    },
+    stop() {
+      if (!veut) return;
+      veut = false; essai++; clearTimeout(minuteur); cancelAnimationFrame(img);
+      if (aMoi()) { audio.pause(); try { audio.currentTime = 0; } catch {} }
+      b.classList.remove('on'); anneau(0); mettre('pret'); arc.style.strokeDashoffset = '';
+    },
+    detruire() { l.stop(); lecteurs.delete(l); if (aMoi()) audio.proprio = null; },
+    // événements de l'élément audio
+    joue() { if (!veut) return; mettre('joue'); cancelAnimationFrame(img); boucle(); armer(); },
+    attend() { if (veut) { mettre('charge'); arc.style.strokeDashoffset = ''; clearTimeout(minuteur); } },
+    temps() { if (veut && audio.currentTime >= DUREE) l.stop(); },
+    erreur() {
+      if (m.secours && url !== m.secours) { secours = true; url = m.secours; if (veut) lancer(essai); else if (!partage) brancher(); }
+      else { cache.delete(m.id); url = null; const v = veut; l.stop(); if (v) avis('L’extrait ne répond pas, réessaie'); }
+    },
+  };
+  // Filet de sécurité si l'onglet passe en arrière-plan.
+  const armer = () => { clearTimeout(minuteur); minuteur = setTimeout(() => { if (veut && aMoi()) audio.currentTime >= DUREE - .1 ? l.stop() : armer(); }, Math.max(50, (DUREE - audio.currentTime) * 1000)); };
+  const lancer = n => {
+    brancher();
+    if (audio.currentTime) audio.currentTime = 0;
+    if (b.dataset.e !== 'joue') mettre('charge');
+    audio.play().catch(e => { if (n === essai && veut && e.name === 'NotAllowedError') { l.stop(); avis('C’est prêt, appuie encore une fois'); } });
+  };
+  b.onclick = () => veut ? l.stop() : l.jouer();
+  mettre('pret'); lecteurs.add(l);
+  return l;
+}
+function creerAudio() {
+  const a = new Audio(); a.preload = 'auto';
+  a.addEventListener('playing', () => a.proprio?.joue());
+  a.addEventListener('waiting', () => a.proprio?.attend());
+  a.addEventListener('timeupdate', () => a.proprio?.temps());
+  a.addEventListener('ended', () => a.proprio?.stop());
+  a.addEventListener('error', () => a.proprio?.erreur());
+  return a;
+}
+const audios = [creerAudio(), creerAudio()], audioFin = creerAudio();
+document.addEventListener('visibilitychange', () => { if (document.hidden) tout(); else rafraichir(); });
+const rafraichir = () => lecteurs.forEach(l => { if (!l.passif) l.preparer(); });
+setInterval(() => { if (!document.hidden) rafraichir(); }, 60e3);
+
+/* ---------- Tournoi : tout se déduit du tirage et de la suite des votes ---------- */
+function lireTournoi({ tirage, votes }) {
+  let tour = tirage, i = 0; const perdus = [];
+  while (tour.length > 1) {
+    const suite = [];
+    for (let k = 0; k < tour.length; k += 2, i++) {
+      if (i >= votes.length) return { duel: [tour[k], tour[k + 1]], apres: tour.slice(k + 2, k + 4), suite, reste: tour.length, no: k / 2 + 1 };
+      const g = tour[k + votes[i]], p = tour[k + 1 - votes[i]];
+      suite.push(g); perdus.push({ id: p, par: g, reste: tour.length });
+    }
+    tour = suite;
+  }
+  // À tour égal, celui qui a perdu contre le mieux classé passe devant.
+  const rang = [tour[0]]; const tours = { [tour[0]]: 1 };
+  for (let r = 2; r <= tirage.length; r *= 2)
+    perdus.filter(p => p.reste === r).sort((a, b) => rang.indexOf(a.par) - rang.indexOf(b.par)).forEach(p => { rang.push(p.id); tours[p.id] = r; });
+  return { rang, tours };
+}
+const NOMS = { 2: 'Finale', 4: 'Demi-finales', 8: 'Quarts de finale', 16: 'Huitièmes', 32: 'Seizièmes', 64: 'Trente-deuxièmes' };
+const melanger = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- Écrans ---------- */
+const voir = id => { ['accueil', 'duel', 'fin'].forEach(x => $('#' + x).hidden = x !== id); scrollTo(0, 0); };
+const vider = () => [...lecteurs].forEach(l => l.detruire());
+const credit = m => (m.artiste !== 'Booba' ? [m.artiste, ...m.invites] : m.invites).join(', ');
+const image = (m, taille) => {
+  const i = el('img', { alt: 'Pochette de ' + m.album, src: m.pochette.replace('1000x1000', taille + 'x' + taille), decoding: 'async' });
+  return i;
+};
+const texte = (m, h = 'h2') => {
+  const c = credit(m);
+  return el('div', { className: 'txt' }, el(h, { textContent: m.titre }), ...(c ? [el('p', { textContent: 'avec ' + c })] : []), el('p', { textContent: `${m.album} · ${m.annee}` }));
+};
+
+function accueil() {
+  vider(); voir('accueil');
+  const r = $('#reprendre'); r.hidden = true;
+  if (etat) {
+    r.hidden = false;
+    r.textContent = etat.votes.length >= etat.tirage.length - 1 ? 'Revoir mon classement' : `Reprendre mon tournoi (${etat.votes.length} / ${etat.tirage.length - 1})`;
+  }
+}
+function demarrer(n) { etat = { tirage: melanger([...M.keys()]).slice(0, n), votes: [] }; sauver(); afficher(); }
+
+function afficher() {
+  vider(); bloque = false;
+  const t = lireTournoi(etat);
+  if (t.rang) return resultat(t);
+  voir('duel');
+  const total = etat.tirage.length - 1;
+  $('#tour').textContent = NOMS[t.reste];
+  $('#compte').textContent = t.reste === 2 ? 'Dernier duel' : `Duel ${t.no} sur ${t.reste / 2}`;
+  $('.avance i').style.width = etat.votes.length / total * 100 + '%';
+  $('#annuler').disabled = !etat.votes.length;
+  $('.cartes').replaceChildren(...t.duel.map((id, i) => {
+    const m = M.get(id), l = lecteur(m, audios[i]);
+    l.preparer();
+    const c = el('article', { className: 'carte' }, image(m, 1000), l.b,
+      el('div', { className: 'bas' }, texte(m), el('button', { className: 'plein choix', type: 'button', textContent: 'Je choisis', ariaLabel: 'Je choisis ' + m.titre, onclick: () => voter(i) })));
+    c.dataset.id = id;
+    return c;
+  }));
+  // Prépare le duel suivant pour qu'il s'affiche sans attente.
+  const [a, b] = t.apres.length ? t.apres : [t.suite[0], t.suite[1]];
+  [a, b].forEach(id => { const m = M.get(id); if (m) { new Image().src = m.pochette; extrait(m); } });
+}
+function voter(i) {
+  if (bloque) return; bloque = true; tout();
+  [...document.querySelectorAll('.carte')].forEach((c, k) => c.classList.add(k === i ? 'gagne' : 'perd'));
+  etat.votes.push(i); sauver();
+  setTimeout(afficher, 240);
+}
+function annuler() { if (bloque || !etat.votes.length) return; etat.votes.pop(); sauver(); afficher(); }
+
+let vue;
+function resultat({ rang, tours }) {
+  voir('fin'); vue?.disconnect();
+  const parBouton = new Map();
+  // Chaque extrait est préparé quand sa ligne approche de l'écran.
+  vue = new IntersectionObserver(es => es.forEach(e => { const l = parBouton.get(e.target); l.passif = !e.isIntersecting; if (e.isIntersecting) l.preparer(); }), { rootMargin: '300px' });
+  const bouton = m => { const l = lecteur(m, audioFin, true); l.passif = true; parBouton.set(l.b, l); vue.observe(l.b); return l.b; };
+  const g = M.get(rang[0]);
+  const t = texte(g, 'h1'); t.prepend(el('em', { textContent: 'Ton numéro 1' }));
+  $('.vainqueur').replaceChildren(image(g, 1000), el('div', { className: 'ligne' }, t, bouton(g)));
+  const FINS = { 2: 'Finaliste', 4: 'Battus en demi-finale', 8: 'Battus en quart de finale', 16: 'Battus en huitième', 32: 'Battus en seizième', 64: 'Battus en trente-deuxième' };
+  const out = []; let prec = 1;
+  rang.forEach((id, i) => {
+    if (!i) return;
+    const m = M.get(id);
+    if (tours[id] !== prec) out.push(el('li', {}, el('h3', { textContent: FINS[prec = tours[id]] })));
+    const im = image(m, 250); im.loading = 'lazy';
+    out.push(el('li', { className: 'r' }, el('span', { className: 'n', textContent: i + 1 }), im, texte(m), bouton(m)));
+  });
+  $('#liste').replaceChildren(...out);
+}
+
+$('#annuler').onclick = $('#annulerFin').onclick = annuler;
+$('#quitter').onclick = $('#rejouer').onclick = accueil;
+$('#reprendre').onclick = afficher;
+[8, 16, 32, 64].forEach(n => $('.tailles').append(el('button', { type: 'button', disabled: true, innerHTML: `${n}<small>${n - 1} duels</small>`, onclick: () => demarrer(n) })));
+
+fetch('morceaux.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(liste => {
+  liste.forEach(m => M.set(m.id, m));
+  try {
+    const e = JSON.parse(localStorage.getItem(CLE));
+    if (e?.tirage?.length && e.tirage.every(id => M.has(id)) && Array.isArray(e.votes)) etat = e;
+  } catch {}
+  document.querySelectorAll('.tailles button').forEach(b => b.disabled = false);
+  accueil();
+  if (etat && etat.votes.length < etat.tirage.length - 1) afficher(); // on reprend là où on s'était arrêté
+}).catch(() => { $('#erreur').hidden = false; $('#erreur').textContent = 'La liste des morceaux ne se charge pas. Vérifie ta connexion et recharge la page.'; });
+</script>
+</body>
+</html>
